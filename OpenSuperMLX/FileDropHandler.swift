@@ -39,7 +39,7 @@ class FileDropHandler: ObservableObject {
                         continue
                     }
                     
-                    print("Adding to queue: \(url)")
+                    logger.info("Adding to queue: \(url.path, privacy: .public)")
                     await transcriptionQueue.addFileToQueue(url: url)
                     
                 } catch {

@@ -58,7 +58,7 @@ class ShortcutManager {
     }
 
     private init() {
-        print("ShortcutManager init")
+        logger.debug("ShortcutManager init")
         
         setupKeyboardShortcuts()
         setupEscapeOwnership()

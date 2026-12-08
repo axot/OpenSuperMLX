@@ -147,8 +147,6 @@ class RecordingStore: ObservableObject {
         let appDirectory = applicationSupport.appendingPathComponent(Bundle.main.bundleIdentifier!)
         let dbPath = appDirectory.appendingPathComponent("recordings.sqlite")
 
-        print("Database path: \(dbPath.path)")
-
         do {
             try FileManager.default.createDirectory(
                 at: appDirectory, withIntermediateDirectories: true)
@@ -162,6 +160,7 @@ class RecordingStore: ObservableObject {
                 withIntermediateDirectories: true
             )
             dbQueue = try DatabaseQueue(path: dbPath.path)
+            logger.info("Database path: \(dbPath.path, privacy: .public)")
             try Self.runMigrations(on: dbQueue)
         } catch {
             fatalError("Failed to setup database: \(error)")
