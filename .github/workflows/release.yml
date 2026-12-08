@@ -329,6 +329,8 @@ jobs:
             --verbose=4 OpenSuperMLX.dmg
           shasum -a 256 OpenSuperMLX.dmg > OpenSuperMLX.dmg.sha256
 
+      # Installed copies accept only updates signed with SPARKLE_ED_PRIVATE_KEY; keep an offline
+      # backup of that key, because losing it strands every existing installation.
       - name: Sign update and write appcast
         env:
           SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
@@ -458,3 +460,17 @@ jobs:
           git add Casks/opensupermlx.rb
           git diff --cached --quiet || git commit -m "Update opensupermlx to ${VERSION}"
           git push
+
+      - name: List post-release checks
+        if: ${{ always() }}
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## Before deleting the release branch
+          - Download the DMG and compare its SHA-256 with the release asset and the Homebrew cask.
+          - `spctl -a -vv -t open OpenSuperMLX.dmg` and `xcrun stapler validate` on the DMG and the app.
+          - `brew upgrade --cask opensupermlx` (or install) and check the version and build number.
+          - From the previous officially signed release, run **Check for Updates…**; an ad-hoc or
+            different-team build cannot test installation because Sparkle's installer checks the
+            caller's team.
+          - Run `OpenSuperMLX diagnose --json` from the installed app.
+          SUMMARY
