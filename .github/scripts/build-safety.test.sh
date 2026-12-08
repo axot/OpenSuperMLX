@@ -122,6 +122,38 @@ assert_hosted_tests_skip_audio_graph() {
     fi
 }
 
+assert_native_artifacts_are_built_and_signed() {
+    local project_file="$REPOSITORY_ROOT/OpenSuperMLX.xcodeproj/project.pbxproj"
+    local release_workflow="$REPOSITORY_ROOT/.github/workflows/release.yml"
+    local artifacts artifact failed=0
+
+    artifacts="$(sed -nE 's/.*lastKnownFileType = "compiled\.mach-o\.[a-z]+";.* path = build\/([^;]+);.*/\1/p' "$project_file" | sort -u)"
+    if [[ -z "$artifacts" ]]; then
+        echo "found no native artifacts under build/ in project.pbxproj" >&2
+        return 1
+    fi
+
+    while IFS= read -r artifact; do
+        if ! grep -Eq "^[[:space:]]*cp .*\./build/$artifact\$" "$RUN_SCRIPT"; then
+            printf 'run.sh must copy %s into build/\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq "codesign .*\./build/$artifact([[:space:];]|\$)" "$RUN_SCRIPT"; then
+            printf 'run.sh must sign build/%s\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq -- "--options runtime --timestamp \./build/$artifact\$" "$release_workflow"; then
+            printf 'release.yml must sign build/%s with hardened runtime and timestamp\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq "/$artifact\"\$" "$release_workflow"; then
+            printf 'release.yml must verify the embedded %s signature\n' "$artifact" >&2
+            failed=1
+        fi
+    done <<< "$artifacts"
+    return "$failed"
+}
+
 create_command_stubs() {
     cat > "$FIXTURE_BIN/security" <<'STUB'
 #!/bin/bash
@@ -301,6 +333,8 @@ run_case "Nemo wrapper typechecks against the native FFI" \
     assert_nemo_wrapper_typechecks
 run_case "hosted tests skip hardware-dependent audio graph tests" \
     assert_hosted_tests_skip_audio_graph
+run_case "every embedded native artifact is built and signed locally and for release" \
+    assert_native_artifacts_are_built_and_signed
 run_case "libomp codesign failure stops run.sh" \
     assert_codesign_failure_stops_build 3 "libomp.dylib"
 run_case "processor_main codesign failure stops run.sh" \
