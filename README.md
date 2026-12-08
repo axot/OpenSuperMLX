@@ -143,7 +143,18 @@ $BINARY diagnose --json
 $BINARY help transcribe
 ```
 
-See [docs/cli.md](docs/cli.md) for the full command reference.
+Each command documents its options under `$BINARY help <command>`. With `--json`, failures are written to stderr as `{"status":"error","command":…,"error":{"code":…,"message":…}}`; the codes are the cases of `OpenSuperMLX/CLI/CLIError.swift`.
+
+### Transcript MCP server
+
+The MCP server is off by default and listens only on `127.0.0.1`:
+
+```bash
+$BINARY config set transcriptMCPEnabled true
+$BINARY config set transcriptMCPPort 17653      # optional; this is the default
+```
+
+Restart the app, then register `http://127.0.0.1:17653/mcp` with your agent, for example `codex mcp add opensupermlx-transcript --url http://127.0.0.1:17653/mcp`. It offers `get_transcript_delta`, `search_transcript`, `get_transcript_window`, and `list_transcript_sessions`.
 
 ## Build from source
 
@@ -156,17 +167,17 @@ gem install xcpretty
 ./run.sh build
 ```
 
-After the first build, Swift-only changes can use the faster incremental `xcodebuild` command in [AGENTS.md](AGENTS.md). `./run.sh` rebuilds every native component and launches the app, and `./run.sh build` builds without launching.
+After the first build, `Scripts/dev.sh build` rebuilds Swift changes in seconds and `Scripts/dev.sh test` runs the tests; `Scripts/dev.sh help` lists the rest. `./run.sh` rebuilds every native component and launches the app, and `./run.sh build` builds without launching.
 
 ## Support
 
 If something goes wrong:
 
 1. Search the existing GitHub issues.
-2. Run `diagnose --json` from the CLI and collect the relevant logs as described in [docs/logging.md](docs/logging.md).
+2. Run `diagnose --json` from the CLI and collect recent logs with `/usr/bin/log show --process OpenSuperMLX --last 10m --level debug`.
 3. Open a new issue with the steps to reproduce it and the diagnostic output.
 
-If a **Recording Not Saved** panel appears, free up disk space or fix the storage problem, then choose **Retry**. **Copy Transcript** puts the text on the clipboard. **Cancel Save** permanently discards the audio and transcript, after asking you to confirm. See [docs/audio-diagnostics.md](docs/audio-diagnostics.md) for details on recording analysis and recovery.
+If a **Recording Not Saved** panel appears, free up disk space or fix the storage problem, then choose **Retry**. **Copy Transcript** puts the text on the clipboard. **Cancel Save** permanently discards the audio and transcript, after asking you to confirm.
 
 ## Acknowledgments
 
