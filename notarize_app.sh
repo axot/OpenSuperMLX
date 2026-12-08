@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+echo "notarize_app.sh is a legacy helper: it does not build processor_main and cannot qualify a release." >&2
+echo "Official releases are built, signed and notarized by .github/workflows/release.yml." >&2
+
 # === Configuration Variables ===
 APP_NAME="OpenSuperMLX"                                   
 APP_PATH="./build/Build/Products/Release/OpenSuperMLX.app"                        

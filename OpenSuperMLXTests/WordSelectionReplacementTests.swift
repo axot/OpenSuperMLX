@@ -2,6 +2,7 @@
 // OpenSuperMLXTests
 
 import XCTest
+
 @testable import OpenSuperMLX
 
 final class WordSelectionReplacementTests: XCTestCase {

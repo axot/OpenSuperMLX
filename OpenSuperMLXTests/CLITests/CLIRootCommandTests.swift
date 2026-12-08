@@ -25,6 +25,22 @@ final class CLIRootCommandTests: XCTestCase {
         XCTAssertTrue(command is DiagnoseCommand)
     }
 
+    func testHelpAndSubcommandArgumentsRunTheCLI() {
+        XCTAssertTrue(OpenSuperMLXCLI.handles(["help"]))
+        XCTAssertTrue(OpenSuperMLXCLI.handles(["help", "transcribe"]))
+        XCTAssertTrue(OpenSuperMLXCLI.handles(["--help"]))
+        XCTAssertTrue(OpenSuperMLXCLI.handles(["diagnose", "--json"]))
+        XCTAssertFalse(OpenSuperMLXCLI.handles([]))
+        XCTAssertFalse(OpenSuperMLXCLI.handles(["--skip-model-load"]))
+        XCTAssertFalse(OpenSuperMLXCLI.handles(["-NSDocumentRevisionsDebugMode", "YES"]))
+    }
+
+    func testEverySubcommandRunsTheCLI() {
+        for subcommand in OpenSuperMLXCLI.configuration.subcommands {
+            XCTAssertTrue(OpenSuperMLXCLI.handles([subcommand._commandName]), subcommand._commandName)
+        }
+    }
+
     // MARK: - Global Flags
 
     func testJsonFlagParsed() throws {

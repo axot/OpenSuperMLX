@@ -1,3 +1,6 @@
+// MLXModelManager.swift
+// OpenSuperMLX
+
 import Foundation
 
 struct MLXModel: Identifiable, Equatable {

@@ -4,8 +4,8 @@
 import XCTest
 
 import MLX
-import MLXLMCommon
 @testable import MLXAudioSTT
+import MLXLMCommon
 
 final class Qwen3ASRFeatureLengthTests: XCTestCase {
     func testPartialChunkCountsOnlyItsOwnTokens() {

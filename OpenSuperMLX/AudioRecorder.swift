@@ -1,3 +1,6 @@
+// AudioRecorder.swift
+// OpenSuperMLX
+
 import AppKit
 import AVFoundation
 import CoreAudio

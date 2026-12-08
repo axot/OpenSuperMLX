@@ -1,6 +1,9 @@
-import Cocoa
+// ClipboardUtil.swift
+// OpenSuperMLX
+
 import ApplicationServices
 import Carbon
+import Cocoa
 import os.log
 
 private let logger = Logger(subsystem: "OpenSuperMLX", category: "ClipboardUtil")

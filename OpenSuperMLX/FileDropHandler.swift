@@ -1,8 +1,11 @@
+// FileDropHandler.swift
+// OpenSuperMLX
+
+import AVFoundation
 import Foundation
+import os
 import SwiftUI
 import UniformTypeIdentifiers
-import AVFoundation
-import os
 
 @MainActor
 class FileDropHandler: ObservableObject {
@@ -36,7 +39,7 @@ class FileDropHandler: ObservableObject {
                         continue
                     }
                     
-                    print("Adding to queue: \(url)")
+                    logger.info("Adding to queue: \(url.path, privacy: .public)")
                     await transcriptionQueue.addFileToQueue(url: url)
                     
                 } catch {

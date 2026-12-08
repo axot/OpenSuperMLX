@@ -24,6 +24,10 @@ jobs:
         run: bash .github/scripts/make-appcast.test.sh
       - name: Test update signature verification
         run: bash .github/scripts/verify-ed-signature.test.sh
+      - name: Lint Swift conventions
+        run: bash .github/scripts/swift-conventions.test.sh
+      - name: Test dev script
+        run: bash .github/scripts/dev-script.test.sh
       - name: Select latest Xcode (Swift 6.2+)
         id: select_xcode
         run: |
@@ -91,7 +95,6 @@ jobs:
             -only-testing:OpenSuperMLXTests \
             -skip-testing:OpenSuperMLXTests/BenchmarkTests \
             -skip-testing:OpenSuperMLXTests/StreamingE2ETests \
-            -skip-testing:OpenSuperMLXTests/JapaneseGarblingRegressionTests \
             -skip-testing:OpenSuperMLXTests/MicrophoneInventoryTests \
             -skip-testing:OpenSuperMLXTests/StreamingAudioServiceGraphTests \
             -skip-testing:OpenSuperMLXTests/MicDeviceBindingProbeTests \

@@ -1,3 +1,6 @@
+// IndicatorWindow.swift
+// OpenSuperMLX
+
 import AVFoundation
 import Cocoa
 import Combine

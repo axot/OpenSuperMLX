@@ -10,9 +10,10 @@ import ApplicationServices
 import Carbon
 import Cocoa
 import Foundation
-import KeyboardShortcuts
 import os
 import SwiftUI
+
+import KeyboardShortcuts
 
 private let logger = Logger(subsystem: "OpenSuperMLX", category: "FocusUtils")
 

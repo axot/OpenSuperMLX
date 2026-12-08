@@ -122,6 +122,57 @@ assert_hosted_tests_skip_audio_graph() {
     fi
 }
 
+assert_native_artifacts_are_built_and_signed() {
+    local project_file="$REPOSITORY_ROOT/OpenSuperMLX.xcodeproj/project.pbxproj"
+    local release_workflow="$REPOSITORY_ROOT/.github/workflows/release.yml"
+    local artifacts artifact failed=0
+
+    artifacts="$(sed -nE 's/.*lastKnownFileType = "compiled\.mach-o\.[a-z]+";.* path = build\/([^;]+);.*/\1/p' "$project_file" | sort -u)"
+    if [[ -z "$artifacts" ]]; then
+        echo "found no native artifacts under build/ in project.pbxproj" >&2
+        return 1
+    fi
+
+    while IFS= read -r artifact; do
+        if ! grep -Eq "^[[:space:]]*cp .*\./build/$artifact\$" "$RUN_SCRIPT"; then
+            printf 'run.sh must copy %s into build/\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq "codesign .*\./build/$artifact([[:space:];]|\$)" "$RUN_SCRIPT"; then
+            printf 'run.sh must sign build/%s\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq -- "--options runtime --timestamp \./build/$artifact\$" "$release_workflow"; then
+            printf 'release.yml must sign build/%s with hardened runtime and timestamp\n' "$artifact" >&2
+            failed=1
+        fi
+        if ! grep -Eq "/$artifact\"\$" "$release_workflow"; then
+            printf 'release.yml must verify the embedded %s signature\n' "$artifact" >&2
+            failed=1
+        fi
+    done <<< "$artifacts"
+    return "$failed"
+}
+
+assert_skipped_test_classes_exist() {
+    local skipped class failed=0
+
+    skipped="$( {
+        grep -oE -- '-skip-testing:OpenSuperMLX(Unit)?Tests/[A-Za-z0-9_]+' "$BUILD_WORKFLOW" | cut -d/ -f2
+        python3 -c 'import json, sys
+for target in json.load(open(sys.argv[1]))["testTargets"]:
+    print("\n".join(target.get("skippedTests", [])))' "$REPOSITORY_ROOT/OpenSuperMLX.xctestplan"
+    } | sort -u)"
+    while IFS= read -r class; do
+        [[ -n "$class" ]] || continue
+        if ! grep -rqE "class[[:space:]]+$class[[:space:]]*:" "$REPOSITORY_ROOT/OpenSuperMLXTests" "$REPOSITORY_ROOT/OpenSuperMLXUnitTests"; then
+            printf 'skipped test class %s does not exist\n' "$class" >&2
+            failed=1
+        fi
+    done <<< "$skipped"
+    return "$failed"
+}
+
 create_command_stubs() {
     cat > "$FIXTURE_BIN/security" <<'STUB'
 #!/bin/bash
@@ -301,6 +352,10 @@ run_case "Nemo wrapper typechecks against the native FFI" \
     assert_nemo_wrapper_typechecks
 run_case "hosted tests skip hardware-dependent audio graph tests" \
     assert_hosted_tests_skip_audio_graph
+run_case "CI and the test plan skip only existing test classes" \
+    assert_skipped_test_classes_exist
+run_case "every embedded native artifact is built and signed locally and for release" \
+    assert_native_artifacts_are_built_and_signed
 run_case "libomp codesign failure stops run.sh" \
     assert_codesign_failure_stops_build 3 "libomp.dylib"
 run_case "processor_main codesign failure stops run.sh" \

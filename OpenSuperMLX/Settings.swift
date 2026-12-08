@@ -1,3 +1,6 @@
+// Settings.swift
+// OpenSuperMLX
+
 import AppKit
 import Foundation
 import SwiftUI

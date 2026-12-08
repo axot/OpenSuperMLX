@@ -1,3 +1,6 @@
+// LanguageUtil.swift
+// OpenSuperMLX
+
 import Foundation
 class LanguageUtil {
 

@@ -84,6 +84,22 @@ if [[ -n "$previous_tag" ]]; then
     [[ "$previous_build" =~ ^[1-9][0-9]*$ ]] || fail "could not read CURRENT_PROJECT_VERSION for $previous_tag"
     (( build_number > previous_build )) \
         || fail "CURRENT_PROJECT_VERSION $build_number must be greater than $previous_build in $previous_tag"
+
+    # The version bump is its own commit so that a release can be reverted or re-cut without
+    # touching code changes.
+    bump_commits="$(git log --no-merges --format=%H -G 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' \
+        "refs/tags/${previous_tag}..${release_sha}" -- "$project_file")"
+    [[ -n "$bump_commits" ]] || fail "no version bump commit since $previous_tag"
+    while IFS= read -r bump_commit; do
+        changed_files="$(git show --format= --name-only "$bump_commit")"
+        [[ "$changed_files" == "$project_file" ]] \
+            || fail "version bump commit ${bump_commit:0:12} must change only $project_file"
+        other_changes="$(git show --format= -U0 "$bump_commit" -- "$project_file" \
+            | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
+            | grep -vE 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' || true)"
+        [[ -z "$other_changes" ]] \
+            || fail "version bump commit ${bump_commit:0:12} must change only version settings"
+    done <<< "$bump_commits"
 fi
 
 workflow_metadata="$(

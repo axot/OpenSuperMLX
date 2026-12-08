@@ -1,3 +1,6 @@
+// Recording.swift
+// OpenSuperMLX
+
 import Darwin
 import Foundation
 import os
@@ -144,8 +147,6 @@ class RecordingStore: ObservableObject {
         let appDirectory = applicationSupport.appendingPathComponent(Bundle.main.bundleIdentifier!)
         let dbPath = appDirectory.appendingPathComponent("recordings.sqlite")
 
-        print("Database path: \(dbPath.path)")
-
         do {
             try FileManager.default.createDirectory(
                 at: appDirectory, withIntermediateDirectories: true)
@@ -159,6 +160,7 @@ class RecordingStore: ObservableObject {
                 withIntermediateDirectories: true
             )
             dbQueue = try DatabaseQueue(path: dbPath.path)
+            logger.info("Database path: \(dbPath.path, privacy: .public)")
             try Self.runMigrations(on: dbQueue)
         } catch {
             fatalError("Failed to setup database: \(error)")
@@ -482,12 +484,17 @@ class RecordingStore: ObservableObject {
         }
     }
 
-    // Paired with `ESCAPE '\'` so `%`, `_`, `\` in user input match literally.
+    // Paired with `ESCAPE '\'` so `%`, `_`, `\` in user input match literally. SQLite reads the
+    // pattern per code point, so escape scalars: `%` plus a combining mark is one Character.
     private nonisolated static func escapeLikePattern(_ raw: String) -> String {
-        raw
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "%", with: "\\%")
-            .replacingOccurrences(of: "_", with: "\\_")
+        var escaped = String.UnicodeScalarView()
+        for scalar in raw.unicodeScalars {
+            if scalar == "\\" || scalar == "%" || scalar == "_" {
+                escaped.append("\\")
+            }
+            escaped.append(scalar)
+        }
+        return String(escaped)
     }
 
     private nonisolated static func searchRequest(query: String) -> QueryInterfaceRequest<Recording> {

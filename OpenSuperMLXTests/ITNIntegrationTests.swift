@@ -3,6 +3,7 @@
 // Created by OpenSuperMLX
 
 import XCTest
+
 @testable import OpenSuperMLX
 
 final class ITNIntegrationTests: XCTestCase {

@@ -1,3 +1,6 @@
+// AutocorrectWrapper.swift
+// OpenSuperMLX
+
 import Foundation
 import os
 
