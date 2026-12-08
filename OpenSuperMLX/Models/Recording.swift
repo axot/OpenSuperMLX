@@ -484,12 +484,17 @@ class RecordingStore: ObservableObject {
         }
     }
 
-    // Paired with `ESCAPE '\'` so `%`, `_`, `\` in user input match literally.
+    // Paired with `ESCAPE '\'` so `%`, `_`, `\` in user input match literally. SQLite reads the
+    // pattern per code point, so escape scalars: `%` plus a combining mark is one Character.
     private nonisolated static func escapeLikePattern(_ raw: String) -> String {
-        raw
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "%", with: "\\%")
-            .replacingOccurrences(of: "_", with: "\\_")
+        var escaped = String.UnicodeScalarView()
+        for scalar in raw.unicodeScalars {
+            if scalar == "\\" || scalar == "%" || scalar == "_" {
+                escaped.append("\\")
+            }
+            escaped.append(scalar)
+        }
+        return String(escaped)
     }
 
     private nonisolated static func searchRequest(query: String) -> QueryInterfaceRequest<Recording> {

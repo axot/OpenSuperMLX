@@ -254,6 +254,15 @@ final class RecordingStoreTests: XCTestCase {
         )
     }
 
+    func testSearch_WildcardFollowedByCombiningMarkIsLiteral() async throws {
+        try await assertLiteralMatch(
+            query: "100%\u{0301}", matching: "Battery at 100%\u{0301} charged", notMatching: "Battery at 1000\u{0301} charged"
+        )
+        try await assertLiteralMatch(
+            query: "a_\u{0301}b", matching: "a_\u{0301}b", notMatching: "ax\u{0301}b"
+        )
+    }
+
     func testMigrations() async throws {
         let freshDB = try DatabaseQueue()
         let store = RecordingStore(dbQueue: freshDB)
