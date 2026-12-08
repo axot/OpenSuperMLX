@@ -24,6 +24,8 @@ jobs:
         run: bash .github/scripts/make-appcast.test.sh
       - name: Test update signature verification
         run: bash .github/scripts/verify-ed-signature.test.sh
+      - name: Lint Swift conventions
+        run: bash .github/scripts/swift-conventions.test.sh
       - name: Select latest Xcode (Swift 6.2+)
         id: select_xcode
         run: |
