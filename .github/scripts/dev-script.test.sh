@@ -115,6 +115,29 @@ test_missing_native_library_points_to_run_sh() {
     grep -q 'run ./run.sh build' "$FIXTURE/output"
 }
 
+test_cli_uses_scratch_home_with_shared_models() {
+    create_fixture
+    local binary="$FIXTURE/build/Build/Products/Debug/OpenSuperMLX.app/Contents/MacOS/OpenSuperMLX"
+    mkdir -p "$(dirname "$binary")" "$FIXTURE/home"
+    cat > "$binary" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$CFFIXED_USER_HOME" "$@" > "$CLI_ARGS"
+STUB
+    chmod +x "$binary"
+    (
+        cd "$FIXTURE"
+        HOME="$FIXTURE/home" CLI_ARGS="$FIXTURE/cli-args" PATH="$FIXTURE/bin:/usr/bin:/bin" \
+            /bin/bash Scripts/dev.sh cli config set selectedModel null
+    )
+    local home root
+    home="$(head -n 1 "$FIXTURE/cli-args")"
+    root="$(cd "$FIXTURE" && pwd)"
+    [[ "$home" == "$root/build/cli-home" ]] || { echo "CLI home was $home" >&2; return 1; }
+    [[ "$(sed -n 2,5p "$FIXTURE/cli-args" | tr '\n' ' ')" == "config set selectedModel null " ]] || return 1
+    [[ "$(readlink "$home/Library/Application Support/org.axot.OpenSuperMLX/mlx-models")" \
+        == "$FIXTURE/home/Library/Application Support/org.axot.OpenSuperMLX/mlx-models" ]]
+}
+
 run_case() {
     local name="$1"
     local output="$TEMP_ROOT/case-output"
@@ -138,6 +161,7 @@ run_case "default test run uses the CI skip list" test_default_run_matches_ci_sk
 run_case "build without the dev identity is unsigned with a setup hint" test_build_without_dev_identity_is_unsigned
 run_case "build with the dev identity signs with it" test_build_with_dev_identity_is_signed
 run_case "missing native library points to run.sh" test_missing_native_library_points_to_run_sh
+run_case "cli runs against a scratch home that shares models" test_cli_uses_scratch_home_with_shared_models
 
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [[ "$FAIL_COUNT" -eq 0 ]]

@@ -24,7 +24,9 @@ Usage: Scripts/dev.sh <command> [arguments]
                         the hardware-dependent classes CI skips.
   lint [--fix]          Check Swift conventions and the CI script tests. --fix rewrites
                         file headers and import order.
-  cli [ARGS ...]        Run the built binary headlessly, e.g. `cli diagnose --json`.
+  cli [ARGS ...]        Run the built binary headlessly, e.g. `cli diagnose --json`, with
+                        settings and recordings in build/cli-home (downloaded models are
+                        shared). Run the binary itself to use your real settings.
 
 Run ./run.sh build instead of `build` on a fresh clone and after changing a submodule, patches/,
 Package.resolved, or deleting build/. ./run.sh without arguments also launches the GUI.
@@ -121,7 +123,13 @@ case "$command" in
     cli)
         binary="build/Build/Products/Debug/OpenSuperMLX.app/Contents/MacOS/OpenSuperMLX"
         [[ -x "$binary" ]] || fail "$binary is missing; run Scripts/dev.sh build"
-        exec "$binary" "$@"
+        # A scratch home keeps CLI checks from changing the settings and recordings that the
+        # Debug app and other worktrees share; models stay shared to avoid re-downloads.
+        home="$ROOT/build/cli-home"
+        support="Library/Application Support/org.axot.OpenSuperMLX"
+        mkdir -p "$home/$support" "$HOME/$support/mlx-models"
+        [[ -e "$home/$support/mlx-models" ]] || ln -s "$HOME/$support/mlx-models" "$home/$support/mlx-models"
+        CFFIXED_USER_HOME="$home" exec "$binary" "$@"
         ;;
     help|-h|--help)
         usage
