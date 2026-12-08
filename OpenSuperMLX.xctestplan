@@ -21,8 +21,7 @@
   "testTargets" : [
     {
       "skippedTests" : [
-        "BenchmarkTests",
-        "JapaneseGarblingRegressionTests"
+        "BenchmarkTests"
       ],
       "target" : {
         "containerPath" : "container:OpenSuperMLX.xcodeproj",

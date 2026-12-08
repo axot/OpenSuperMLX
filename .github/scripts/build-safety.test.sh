@@ -154,6 +154,25 @@ assert_native_artifacts_are_built_and_signed() {
     return "$failed"
 }
 
+assert_skipped_test_classes_exist() {
+    local skipped class failed=0
+
+    skipped="$( {
+        grep -oE -- '-skip-testing:OpenSuperMLX(Unit)?Tests/[A-Za-z0-9_]+' "$BUILD_WORKFLOW" | cut -d/ -f2
+        python3 -c 'import json, sys
+for target in json.load(open(sys.argv[1]))["testTargets"]:
+    print("\n".join(target.get("skippedTests", [])))' "$REPOSITORY_ROOT/OpenSuperMLX.xctestplan"
+    } | sort -u)"
+    while IFS= read -r class; do
+        [[ -n "$class" ]] || continue
+        if ! grep -rqE "class[[:space:]]+$class[[:space:]]*:" "$REPOSITORY_ROOT/OpenSuperMLXTests" "$REPOSITORY_ROOT/OpenSuperMLXUnitTests"; then
+            printf 'skipped test class %s does not exist\n' "$class" >&2
+            failed=1
+        fi
+    done <<< "$skipped"
+    return "$failed"
+}
+
 create_command_stubs() {
     cat > "$FIXTURE_BIN/security" <<'STUB'
 #!/bin/bash
@@ -333,6 +352,8 @@ run_case "Nemo wrapper typechecks against the native FFI" \
     assert_nemo_wrapper_typechecks
 run_case "hosted tests skip hardware-dependent audio graph tests" \
     assert_hosted_tests_skip_audio_graph
+run_case "CI and the test plan skip only existing test classes" \
+    assert_skipped_test_classes_exist
 run_case "every embedded native artifact is built and signed locally and for release" \
     assert_native_artifacts_are_built_and_signed
 run_case "libomp codesign failure stops run.sh" \
