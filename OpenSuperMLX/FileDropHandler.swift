@@ -1,8 +1,11 @@
+// FileDropHandler.swift
+// OpenSuperMLX
+
+import AVFoundation
 import Foundation
+import os
 import SwiftUI
 import UniformTypeIdentifiers
-import AVFoundation
-import os
 
 @MainActor
 class FileDropHandler: ObservableObject {

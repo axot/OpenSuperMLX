@@ -1,10 +1,14 @@
+// ShortcutManager.swift
+// OpenSuperMLX
+
 import AppKit
 import ApplicationServices
 import Cocoa
 import Foundation
-import KeyboardShortcuts
 import os.log
 import SwiftUI
+
+import KeyboardShortcuts
 
 private let logger = Logger(subsystem: "OpenSuperMLX", category: "ShortcutManager")
 

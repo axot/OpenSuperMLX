@@ -4,11 +4,12 @@
 //
 
 import Foundation
-import MLXAudioSTT
-import MLXAudioCore
-import MLX
-import HuggingFace
 import os.log
+
+import HuggingFace
+import MLX
+import MLXAudioCore
+import MLXAudioSTT
 
 enum CLITranscribe {
 

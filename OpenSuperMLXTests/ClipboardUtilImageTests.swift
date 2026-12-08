@@ -8,6 +8,7 @@
 
 import AppKit
 import XCTest
+
 @testable import OpenSuperMLX
 
 @MainActor

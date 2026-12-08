@@ -8,6 +8,7 @@
 
 import AVFoundation
 import XCTest
+
 @testable import OpenSuperMLX
 
 final class StreamingAudioServiceRMSTests: XCTestCase {

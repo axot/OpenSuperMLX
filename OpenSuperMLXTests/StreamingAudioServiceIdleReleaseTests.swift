@@ -5,6 +5,7 @@
 // Bluetooth headsets are not held in the hands-free (HFP) profile between recordings.
 
 import XCTest
+
 @testable import OpenSuperMLX
 
 final class StreamingAudioServiceIdleReleaseTests: XCTestCase {

@@ -1,3 +1,6 @@
+// AppPreferences.swift
+// OpenSuperMLX
+
 import Foundation
 import os.log
 

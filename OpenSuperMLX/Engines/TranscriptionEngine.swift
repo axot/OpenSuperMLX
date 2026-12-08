@@ -1,5 +1,8 @@
-import Foundation
+// TranscriptionEngine.swift
+// OpenSuperMLX
+
 import AVFoundation
+import Foundation
 
 protocol TranscriptionEngine: AnyObject {
     var isModelLoaded: Bool { get }

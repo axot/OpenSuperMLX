@@ -4,9 +4,8 @@
 import XCTest
 
 import AWSBedrockRuntime
-import Smithy
-
 @testable import OpenSuperMLX
+import Smithy
 
 final class BedrockLLMProviderTests: XCTestCase {
 

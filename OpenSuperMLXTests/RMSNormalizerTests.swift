@@ -3,6 +3,7 @@
 
 import Accelerate
 import XCTest
+
 @testable import OpenSuperMLX
 
 final class RMSNormalizerTests: XCTestCase {

@@ -4,6 +4,7 @@
 //
 
 import XCTest
+
 @testable import MLXAudioSTT
 
 final class StreamingInferenceTests: XCTestCase {

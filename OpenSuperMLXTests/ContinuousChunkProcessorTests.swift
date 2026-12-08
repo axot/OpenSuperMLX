@@ -4,8 +4,8 @@
 import XCTest
 
 import MLX
-import Tokenizers
 @testable import MLXAudioSTT
+import Tokenizers
 
 final class ContinuousChunkProcessorTests: XCTestCase {
 

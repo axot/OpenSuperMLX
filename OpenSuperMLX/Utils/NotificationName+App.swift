@@ -1,3 +1,6 @@
+// NotificationName+App.swift
+// OpenSuperMLX
+
 import Foundation
 
 extension Notification.Name {

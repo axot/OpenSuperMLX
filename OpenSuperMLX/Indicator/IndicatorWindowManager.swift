@@ -1,3 +1,6 @@
+// IndicatorWindowManager.swift
+// OpenSuperMLX
+
 import AppKit
 import Combine
 import SwiftUI

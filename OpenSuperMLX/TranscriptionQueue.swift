@@ -1,6 +1,9 @@
-import Foundation
+// TranscriptionQueue.swift
+// OpenSuperMLX
+
 import AVFoundation
 import Combine
+import Foundation
 import os
 
 @MainActor

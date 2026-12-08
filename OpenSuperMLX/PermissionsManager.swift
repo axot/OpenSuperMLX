@@ -1,3 +1,6 @@
+// PermissionsManager.swift
+// OpenSuperMLX
+
 import AppKit
 import AVFoundation
 import CoreGraphics

@@ -1,3 +1,6 @@
+// DevConfig.swift
+// OpenSuperMLX
+
 #if DEBUG
 import Foundation
 
