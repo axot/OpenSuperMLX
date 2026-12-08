@@ -26,6 +26,8 @@ jobs:
         run: bash .github/scripts/verify-ed-signature.test.sh
       - name: Lint Swift conventions
         run: bash .github/scripts/swift-conventions.test.sh
+      - name: Test dev script
+        run: bash .github/scripts/dev-script.test.sh
       - name: Select latest Xcode (Swift 6.2+)
         id: select_xcode
         run: |
