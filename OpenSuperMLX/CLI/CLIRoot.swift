@@ -35,6 +35,22 @@ struct OpenSuperMLXCLI: ParsableCommand {
     )
 }
 
+// MARK: - Process Routing
+
+extension OpenSuperMLXCLI {
+    static let subcommandNames: Set<String> = [
+        "transcribe", "stream-simulate", "correct", "config",
+        "recordings", "queue", "mic", "model", "benchmark", "diagnose",
+    ]
+
+    static func handles(_ arguments: [String]) -> Bool {
+        if let first = arguments.first, ["help", "--help", "-h"].contains(first) {
+            return true
+        }
+        return arguments.contains(where: subcommandNames.contains)
+    }
+}
+
 // MARK: - Async Bridge
 
 func runAsync(_ block: @escaping @MainActor @Sendable () async throws -> Void) -> Never {
