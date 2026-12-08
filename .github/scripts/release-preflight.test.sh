@@ -404,6 +404,34 @@ test_build_number_not_increased() {
     expect_reject push 0.0.18 "$FIXTURE_SHA" success
 }
 
+test_version_bump_combined_with_code_change() {
+    create_fixture
+    set_project_versions "0.0.18"
+    set_build_numbers 11
+    printf 'fix\n' >> "$FIXTURE_REPO/README.md"
+    git -C "$FIXTURE_REPO" commit --quiet -am "Fix and release 0.0.18"
+    tag_and_push_release 0.0.18
+    expect_reject push 0.0.18 "$FIXTURE_SHA" success
+}
+
+test_version_bump_combined_with_project_change() {
+    create_fixture
+    set_project_versions "0.0.18"
+    set_build_numbers 11
+    printf 'OTHER_SETTING = YES;\n' >> "$FIXTURE_REPO/OpenSuperMLX.xcodeproj/project.pbxproj"
+    git -C "$FIXTURE_REPO" commit --quiet -am "Release 0.0.18 with a project change"
+    tag_and_push_release 0.0.18
+    expect_reject push 0.0.18 "$FIXTURE_SHA" success
+}
+
+test_version_bump_after_separate_fix() {
+    create_fixture
+    printf 'fix\n' >> "$FIXTURE_REPO/README.md"
+    git -C "$FIXTURE_REPO" commit --quiet -am "Fix"
+    commit_next_release 0.0.18 11
+    expect_accept push 0.0.18 "$FIXTURE_SHA" success
+}
+
 test_tag_sha_mismatch() {
     create_fixture
     printf 'later\n' >> "$FIXTURE_REPO/README.md"
@@ -473,6 +501,9 @@ run_case "reject missing CURRENT_PROJECT_VERSION" test_missing_build_number
 run_case "reject multiple CURRENT_PROJECT_VERSION values" test_multiple_build_numbers
 run_case "accept build number above previous release" test_build_number_increase
 run_case "reject build number not above previous release" test_build_number_not_increased
+run_case "reject version bump combined with another file" test_version_bump_combined_with_code_change
+run_case "reject version bump combined with another project setting" test_version_bump_combined_with_project_change
+run_case "accept version bump after a separate fix commit" test_version_bump_after_separate_fix
 run_case "reject tag and GITHUB_SHA mismatch" test_tag_sha_mismatch
 run_case "reject SHA outside origin master" test_sha_not_on_master
 run_case "reject inactive Build Check workflow" test_build_check_result inactive-workflow
